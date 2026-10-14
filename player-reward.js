@@ -3,6 +3,7 @@ import { validateTournament } from './league.js';
 import { loadAssets, ROLE_LABELS } from './draft.js';
 import { loadPublishedTeams, applyPublishedTeams } from './published-teams.js';
 import { loadMatchResults } from './match-results.js';
+import { loadMatchStreams } from './match-streams.js';
 import { loadMatchLineups, getPlayerRewards } from './match-lineups.js';
 import { escape, dateLabel, diamondIcon } from './schedule-view.js';
 import { matchIcon } from './match-icons.js';
@@ -13,7 +14,7 @@ initSectionNavigation();
 try {
   const {players,logos}=await loadAssets();
   const published=await loadPublishedTeams(players,logos);
-  const data=await loadMatchResults(applyPublishedTeams(tournament,published));
+  const data=await loadMatchStreams(await loadMatchResults(applyPublishedTeams(tournament,published)));
   validateTournament(data);
   const source=await loadMatchLineups(data);
   const rewards=getPlayerRewards(data,players,source.config);
@@ -22,6 +23,7 @@ try {
   $('#reward-earned-count').textContent=source.available ? String(rewards.rows.filter(row=>row.diamonds>0).length) : '—';
   $('#reward-player-count').textContent=String(players.length);
   $('#reward-status').textContent=!source.available ? 'Data lineup belum dapat dimuat. Total reward belum dapat dipastikan; muat ulang halaman untuk mencoba lagi.' : rewards.awaitingLineups ? `${rewards.awaitingLineups} match sudah selesai dan menunggu lineup resmi. Reward match tersebut belum masuk total.` : !rewards.countedMatches ? 'Belum ada reward yang dihitung. Total akan bertambah setelah skor selesai dan lineup dipublikasikan.' : 'Total mengikuti skor dan lineup resmi terbaru. Hanya pemain yang tercatat bermain mendapat reward.';
+  if (data.scheduleNotice) $('#reward-status').textContent += ` ${data.scheduleNotice}`;
   $('#reward-team').innerHTML='<option value="">Semua team</option>'+data.teams.map(team=>`<option value="${escape(team.name)}">${escape(team.name)}</option>`).join('');
   const render=()=>{
     const search=$('#reward-search').value.trim().toLocaleLowerCase('id'),team=$('#reward-team').value;

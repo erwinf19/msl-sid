@@ -32,6 +32,7 @@ try {
   document.querySelector('#demo-note').textContent = published.finalized
     ? `TEAM RESMI · Nama dan roster berasal dari data yang dipublikasikan.${data.demo ? ' Jadwal masih contoh dan belum menjadi jadwal resmi.' : ''}`
     : 'MENUNGGU TEAM · Delapan slot team siap. Nama dan roster akan tampil setelah hasil undian dipublikasikan.';
+  if (data.scheduleNotice) document.querySelector('#demo-note').textContent += ` ${data.scheduleNotice}`;
   const rows=getStandings(data);
   document.querySelector('#standings').innerHTML=rows.map((t,i)=>`<tr><td class="rank">${String(i+1).padStart(2,'0')}</td><th scope="row"><a class="table-team" href="#team-${escape(t.id)}">${badge(t,true)}<span>${escape(t.name)}<small>${escape(t.tag)}</small></span></a></th><td class="match-points">${t.points}</td><td>${t.wins} <span class="dash">–</span> ${t.losses}</td><td class="${t.net>0?'positive':t.net<0?'negative':''}">${t.net>0?'+':''}${t.net}</td><td>${t.gameWins} <span class="dash">–</span> ${t.gameLosses}</td></tr>`).join('');
   document.querySelector('#scoring-note').textContent=`Unggul = ${data.pointsPerWin} poin · Berpartisipasi = 0 · Urutan: poin, net game, game win, nama tim`;

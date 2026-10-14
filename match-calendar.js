@@ -29,6 +29,7 @@ export function getCalendarInvite(data, match, players) {
   const missing = sides.flat().filter(player => !hasEmail(player));
   const guests = [...new Set([...sides.flat().filter(hasEmail).map(player => player.email.toLowerCase()), MATCH_INVITE_EMAIL])];
   const notice = [
+    ...(data.scheduleNotice ? [data.scheduleNotice] : []),
     ...(!entry ? [data.lineupAvailable === false ? 'Lineup belum dapat dimuat. Undangan memakai seluruh roster kedua team; periksa tamu sebelum mengirim.' : 'Lineup belum dikunci. Seluruh roster kedua team ikut diundang, termasuk cadangan.'] : []),
     ...(missing.length ? [`Email belum lengkap: ${missing.map(player => player.username).join(', ')}. Tambahkan email pemain tersebut di Google Calendar sebelum mengirim.`] : []),
     ...(!sides.flat().length ? ['Roster belum tersedia. Tambahkan tamu langsung di Google Calendar.'] : [])

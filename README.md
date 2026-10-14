@@ -56,9 +56,9 @@ export const DATA_SOURCES = {
 
 URL di atas hanya contoh; ganti dengan URL milikmu. `teamRoster`, `matchResults`, dan `matchStreams` juga boleh memakai URL Raw HTTPS masing-masing, atau dibiarkan kosong agar tetap memakai file lokal. Saat ini **matchResults** dan **matchStreams** sudah diarahkan ke file masing-masing di `https://raw.githubusercontent.com/erwinf19/msl-data/refs/heads/main/`; sumber player dan roster masih lokal. Logo gambar dan manifest tetap lokal. Deploy satu kali setelah mengisi URL; pembaruan isi JSON eksternal berikutnya tidak memerlukan deploy website. Website mengambil data saat halaman dimuat, sehingga refresh untuk membaca pembaruan (belum ada polling otomatis). Server luar harus mengizinkan CORS dan mengirim JSON langsung, bukan halaman GitHub `blob`. Browser memakai `cache: 'no-store'`, tetapi cache CDN sumber tetap dapat menyebabkan jeda pembaruan.
 
-Gunakan repository data terpisah yang tidak terhubung ke deploy Netlify jika ingin commit data tanpa memicu deploy website. Akses baca JSON harus tersedia tanpa token di kode browser. Jika sumber pemain/roster/skor eksternal gagal atau tidak valid, halaman menampilkan kesalahan; tidak diam-diam mengganti data dengan salinan lokal. Link streaming tetap opsional: kegagalannya hanya membuat link belum tersedia.
+Gunakan repository data terpisah yang tidak terhubung ke deploy Netlify jika ingin commit data tanpa memicu deploy website. Akses baca JSON harus tersedia tanpa token di kode browser. Jika sumber pemain/roster/skor eksternal gagal atau tidak valid, halaman menampilkan kesalahan; tidak diam-diam mengganti data dengan salinan lokal. Jika sumber jadwal/streaming gagal atau tidak valid, website menampilkan jadwal dasar dengan pemberitahuan bahwa jadwal terbaru belum dapat dimuat. Konfirmasi waktu kepada panitia sebelum mengirim undangan.
 
-Pertahankan struktur array `player-msl.json` serta urutan player, karena ID pemain berasal dari posisi array. BU/Function dan Telegram dapat diperbarui langsung. Mengubah nama, username, role, jumlah/urutan pemain memerlukan penyesuaian JSON roster resmi agar valid; sumber eksternal tidak membuka flag kunci roster. Sumber jadwal tanggal/jam masih `tournament-data.js`; memindahkan jadwal ke JSON belum diterapkan.
+Pertahankan struktur array `player-msl.json` serta urutan player, karena ID pemain berasal dari posisi array. BU/Function dan Telegram dapat diperbarui langsung. Mengubah nama, username, role, jumlah/urutan pemain memerlukan penyesuaian JSON roster resmi agar valid; sumber eksternal tidak membuka flag kunci roster. Tanggal dan jam terbaru berasal dari `match-streams.json` eksternal. `tournament-data.js` menyimpan jadwal dasar dan pasangan team sebagai fallback.
 
 ## Klasemen dan jadwal
 
@@ -66,7 +66,7 @@ Pertahankan struktur array `player-msl.json` serta urutan player, karena ID pema
 
 Popup **Detail & pemain** di beranda dan jadwal lengkap menyediakan **Invite Player** yang selalu aktif. Setelah lineup pertandingan dikunci (lineup resmi atau draft terkunci yang siap diunggah), undangan mengikuti tepat 5 pemain setiap team, termasuk pemain pinjaman; cadangan yang tidak dipilih tidak ikut diundang. Jika lineup belum dikunci atau gagal dimuat, draft Calendar mengundang seluruh roster kedua team, termasuk cadangan, dengan keterangan jelas di popup. Email yang belum lengkap ditandai agar ditambahkan langsung di Google Calendar sebelum mengirim; alamat tidak valid tidak dimasukkan ke daftar tamu.
 
-Tombol membuka draft event pada akun Google Calendar panitia dengan nama **MLBB SESI LEAGUE**, tanggal/jam pertandingan (saat ini 12:15 WIB), zona **Asia/Jakarta**, durasi 45 menit (12:15–13:00 WIB), serta daftar tamu. **infomuvers@sekolahmu.co.id** selalu ikut menjadi tamu di semua pertandingan, termasuk saat lineup atau email pemain belum tersedia; alamat ini diatur lewat `MATCH_INVITE_EMAIL` di `match-calendar.js`. Durasi diatur lewat `CALENDAR_DURATION_MINUTES` di `match-calendar.js`. Link Meet tetap **https://meet.google.com/nyt-mwco-dsc** dimasukkan ke lokasi dan deskripsi, beserta lineup, aturan hadir, dan tautan detail pertandingan. Ini tidak membuat room Meet baru atau mengatur conference otomatis di Calendar.
+Tombol membuka draft event pada akun Google Calendar panitia dengan nama **MLBB SESI LEAGUE**, tanggal/jam pertandingan dari JSON eksternal (12:15 atau 16:45 WIB), zona **Asia/Jakarta**, durasi 45 menit (12:15–13:00 atau 16:45–17:30 WIB), serta daftar tamu. **infomuvers@sekolahmu.co.id** selalu ikut menjadi tamu di semua pertandingan, termasuk saat lineup atau email pemain belum tersedia; alamat ini diatur lewat `MATCH_INVITE_EMAIL` di `match-calendar.js`. Durasi diatur lewat `CALENDAR_DURATION_MINUTES` di `match-calendar.js`. Link Meet tetap **https://meet.google.com/nyt-mwco-dsc** dimasukkan ke lokasi dan deskripsi, beserta lineup, aturan hadir, dan tautan detail pertandingan. Ini tidak membuat room Meet baru atau mengatur conference otomatis di Calendar.
 
 Periksa event dan tamunya di Google Calendar, lalu pilih **Simpan** dan **Kirim** agar undangan email dikirim. Website tidak mengirim otomatis, menyimpan token Google, atau mencatat bahwa undangan sudah terkirim; hindari menyimpan event yang sama dua kali. Email tetap berada dalam JSON yang dibaca browser. Menghilangkan kolom email dari tampilan tidak menjadikan data JSON privat.
 
@@ -74,7 +74,7 @@ Tautan **Detail pertandingan** di invitation selalu memakai domain publik `https
 
 Logo **MLBB SESI LEAGUE** menggunakan gambar yang diberikan di `assets/msl-logo.png` untuk navbar seluruh halaman. Banner beranda dan Event Guide tetap memakai gambar aslinya di `assets/msl-banner.png`.
 
-`tournament-data.js` menyediakan aturan skor dan jadwal round-robin: 8 team, 28 match, mulai 6 Oktober sampai 10 Desember 2026 selama 10 pekan. Jumlah match per pekan adalah 3, 3, 3, 2, 3, 3, 2, 3, 3, 3. Match berlangsung Selasa, Rabu, dan Kamis pukul 12.15 WIB; pekan 4 dan 7 hanya Selasa–Rabu. Setiap tim bertemu tujuh lawan sekali dan bermain maksimal sekali per pekan. ID slot team tetap konsisten ketika nama dan roster diperbarui.
+`tournament-data.js` menyediakan aturan skor dan jadwal round-robin: 8 team, 28 match, mulai 6 Oktober sampai 10 Desember 2026 selama 10 pekan. Jumlah match per pekan adalah 3, 3, 3, 2, 3, 3, 2, 3, 3, 3. Jadwal dasar berlangsung Selasa, Rabu, dan Kamis pukul 12:15 WIB; pekan 4 dan 7 hanya Selasa–Rabu. Tanggal dapat dijadwalkan ulang dan jam dipilih antara 12:15 atau 16:45 WIB melalui JSON eksternal. Setiap tim bertemu tujuh lawan sekali dan bermain maksimal sekali per pekan. ID slot team tetap konsisten ketika nama dan roster diperbarui.
 
 Beranda menampilkan jadwal per pekan. `/full-schedule` menampilkan seluruh 28 match secara vertikal, dikelompokkan per pekan, dengan navigasi untuk lompat ke pekan tertentu. Kedua halaman membaca sumber jadwal, nama team, skor, dan reward yang sama. Menu utama tetap aktif sesuai halaman, termasuk setelah membuka tautan langsung ke Player List/Random Team. Navigasi pekan mengikuti bagian jadwal yang dibuka atau digulir. Indikator navbar bergeser dengan animasi di semua halaman; tab tujuan tetap aktif selama scroll otomatis, tanpa memilih bagian yang hanya dilewati. Animasi mengikuti preferensi reduced motion perangkat.
 
@@ -125,7 +125,7 @@ Pada website statis, penguncian menegakkan alur UI. Publikasi data resmi tetap m
 
 ## Event Guide / Technical Meeting
 
-`/event-guide` merangkum delapan topik technical meeting: latar belakang, timeline dan ketentuan umum, struktur team, format dan klasemen, peraturan teknis, reward, etika, serta penayangan. Halaman tersedia dari navbar. Mode Presentasi menampilkan satu topik sekaligus; gunakan navigasi topik, tombol sebelumnya/berikutnya, atau panah kiri/kanan. Escape keluar dari presentasi. Seluruh materi tetap tersedia tanpa JavaScript. Timeline, reward, dan aturan mengikuti materi panitia; jadwal tetap pukul 12:15 WIB.
+`/event-guide` merangkum delapan topik technical meeting: latar belakang, timeline dan ketentuan umum, struktur team, format dan klasemen, peraturan teknis, reward, etika, serta penayangan. Halaman tersedia dari navbar. Mode Presentasi menampilkan satu topik sekaligus; gunakan navigasi topik, tombol sebelumnya/berikutnya, atau panah kiri/kanan. Escape keluar dari presentasi. Seluruh materi tetap tersedia tanpa JavaScript. Timeline, reward, dan aturan mengikuti materi panitia; jam pertandingan tersedia pada 12:15 atau 16:45 WIB sesuai jadwal tiap match.
 
 Navigasi utama seluruh halaman memakai urutan yang sama: Beranda, Jadwal Lengkap, Player Data, Event Guide, dan Player Reward. Daftar link dikelola bersama melalui `site-navigation.js`; tab aktif mengikuti halaman dan tidak berubah ketika bagian di dalam halaman digulir. HTML setiap halaman juga menyediakan menu yang sama sebelum JavaScript berjalan.
 
@@ -166,7 +166,7 @@ File awal `assets/match-lineups.json` kosong. Tambahkan hanya match yang sudah d
 }
 ```
 
-ID sebenarnya berupa angka, sama dengan `players[].id` di `assets/draft-team-msl.json` (berasal dari posisi array player). Unduhan melalui UI mengisi ID dan nama team otomatis. Jangan mengubah urutan array sumber pemain. Skor tetap di `match-results.json`, link siaran tetap di `match-streams.json`, dan jadwal tanggal/jam tetap di `tournament-data.js`. Pertandingan selesai yang belum memiliki lineup ditandai menunggu dan tidak masuk total. Format skor saat ini hanya mendukung empat hasil BO3 di atas; WO belum dihitung oleh sumber skor.
+ID sebenarnya berupa angka, sama dengan `players[].id` di `assets/draft-team-msl.json` (berasal dari posisi array player). Unduhan melalui UI mengisi ID dan nama team otomatis. Jangan mengubah urutan array sumber pemain. Skor tetap di `match-results.json`, link siaran dan jadwal tanggal/jam terbaru di `match-streams.json` eksternal; `tournament-data.js` menjadi jadwal dasar. Pertandingan selesai yang belum memiliki lineup ditandai menunggu dan tidak masuk total. Format skor saat ini hanya mendukung empat hasil BO3 di atas; WO belum dihitung oleh sumber skor.
 
 `playerIdsA`/`playerIdsB` selalu berisi kelima pemain yang benar-benar membela team pada match, termasuk pemain pinjaman. `borrowedPlayerIdsA`/`borrowedPlayerIdsB` mencatat subset ID pinjaman secara otomatis; file lama tanpa kedua field ini tetap diterima. Nama team dan kepemilikan roster pemain tidak berubah karena peminjaman. Diamond diberikan kepada individu berdasarkan hasil team yang dibelanya pada match tersebut; dapat terakumulasi dengan reward saat bermain untuk team sendiri. Riwayat menandai match sebagai **Pinjaman** dan menunjukkan team asal. Anggota asli yang tidak dipilih tidak mendapat diamond match itu.
 
@@ -174,22 +174,30 @@ Draft lineup browser memakai `msl-match-lineups-draft-v1`, divalidasi terhadap r
 
 ## Link streaming per pertandingan
 
-Isi field `streamUrl` di `match-streams.json` pada repository eksternal `erwinf19/msl-data` untuk match yang sesuai. Sumber aktif diatur oleh `matchStreams` di `data-sources.js`; jika dikosongkan, website kembali memakai `assets/match-streams.json`. File berisi 28 entri dengan ID pertandingan, pekan, tanggal, dan **nama resmi** kedua team, sama seperti `match-results.json`. Jangan ubah field identitas pertandingan; hanya ganti linknya. Nama diperiksa terhadap roster resmi agar link tidak dipasang ke pertandingan yang salah. Contoh untuk match m1 (6 Oktober 2026, Airlangga vs Gajah Mada):
+Jadwal dan link siaran memakai satu file **match-streams.json** di repository data eksternal **erwinf19/msl-data**, dibaca lewat URL Raw yang sudah diatur pada `DATA_SOURCES.matchStreams`. Setelah perubahan kode ini di-deploy satu kali, perubahan isi JSON di repo data berikutnya cukup di-commit dan website di-refresh, tanpa build/deploy website.
+
+Cari pertandingan berdasarkan `id` (m1 sampai m28). Tambahkan atau ubah `time` menjadi **"12:15"** atau **"16:45"**, tanpa WIB. Semua jam memakai zona Asia/Jakarta. Ubah `date` (YYYY-MM-DD) jika pertandingan pindah tanggal, dan `streamUrl` jika link siaran berubah. Contoh entri m5 dipindah ke sore:
 
 ```json
 {
-  "id": "m1",
-  "week": 1,
-  "date": "2026-10-06",
+  "id": "m5",
+  "week": 2,
+  "date": "2026-10-14",
+  "time": "16:45",
   "teamA": "Airlangga",
-  "teamB": "Gajah Mada",
-  "streamUrl": "https://www.youtube.com/watch?v=VIDEO_ID"
+  "teamB": "Sadewa",
+  "streamUrl": ""
 }
 ```
 
-Ini contoh format; seluruh link dalam file awal kosong. Gunakan URL HTTP/HTTPS lengkap. Kosongkan `streamUrl` dengan `""` jika link belum tersedia. Beranda dan `/full-schedule` membaca JSON yang sama: match dengan link menampilkan tombol Tonton Live, sedangkan match selesai menampilkan Tonton Siaran. Link dibuka pada tab baru. Tanpa link, kartu menampilkan Belum tersedia. Deploy website satu kali untuk memasang URL eksternal ini; berikutnya cukup edit dan commit JSON streaming di repository data lalu refresh website tanpa deploy ulang. Jika memakai sumber lokal, perubahan tetap membutuhkan commit/push dan deploy ulang. Jika file streaming tidak dapat dimuat atau tidak valid, jadwal tetap ditampilkan.
+Sisipkan field `time` ke entri yang sudah ada dalam array `matches`; jangan mengganti seluruh file dengan contoh satu entri di atas. Pertahankan link streaming yang sudah diisi. Kosongkan `streamUrl` hanya jika link belum tersedia. File lokal `assets/match-streams.json` menyediakan contoh lengkap 28 entri dengan jam awal 12:15; JSON lama tanpa `time` tetap memakai jam dasar 12:15. Field `date` juga opsional jika masih mengikuti jadwal dasar.
 
-ID team internal jadwal memakai nama resmi dengan huruf kecil dan tanda hubung: `airlangga`, `kalingga`, `samudera`, `padjadjaran`, `batavia`, `warmadewa`, `sadewa`, `gajah-mada`. Nama yang terlihat dan field `teamA`/`teamB` pada kedua JSON pertandingan tetap memakai ejaan lengkap resmi. ID pertandingan `m1`–`m28` tetap sama. Untuk migrasi, ganti `match-streams.json` di repository `msl-data` dengan file `assets/match-streams.json` yang sudah memakai nama resmi, lalu deploy perubahan kode website. File lama dengan identitas team yang tidak cocok akan ditolak oleh loader streaming.
+ID, pekan, pasangan dan nama team tidak berubah saat menjadwalkan ulang. Nama kedua team tetap diperiksa terhadap roster resmi. Jadwal baru mengikuti ID, terlepas dari urutan entri JSON. Tanggal tidak valid, jam selain kedua pilihan, ID duplikat/tidak dikenal, atau URL siaran tidak aman akan menolak pembaruan dan menampilkan pemberitahuan jadwal cadangan. Pekan tetap mengikuti `week` yang sama walaupun tanggal dipindah; mengubah pembagian pekan memerlukan perubahan kode.
+
+Beranda, jadwal lengkap, popup detail, broadcast pertandingan/pekan, undangan Calendar, ketersediaan pemain pinjaman, dan riwayat Player Reward menggunakan tanggal/jam terbaru yang sama. Undangan sore berlangsung 16:45–17:30 WIB; Info Muvers tetap ikut diundang. Event Google Calendar yang sudah disimpan sebelumnya tidak otomatis berubah: edit event tersebut di Calendar dan kirim pembaruan ke tamu.
+
+`match-results.json` tetap untuk skor dan `match-lineups.json` untuk pemain yang bermain. Tanggal metadata lama pada JSON skor tetap mengikuti jadwal dasar; jangan mengubahnya saat memindahkan jadwal di `match-streams.json`. Skor dimuat lebih dulu dan tidak berubah akibat penjadwalan ulang. Jika URL `matchStreams` dikosongkan, website kembali memakai file lokal yang memerlukan deploy untuk pembaruan. Setelah commit data eksternal, refresh halaman; cache CDN GitHub dapat menunda pembaruan.
+
 
 ## Broadcast dan detail pertandingan
 

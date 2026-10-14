@@ -1,4 +1,5 @@
-// Aturan dan slot jadwal tetap. Nama/roster: assets/draft-team-msl.json.
+// Aturan dan jadwal dasar; tanggal/jam terbaru mengikuti match-streams.json.
+// Nama/roster: assets/draft-team-msl.json.
 // Hasil pertandingan: assets/match-results.json. Klasemen dan hadiah dihitung otomatis.
 export const tournament = {
   demo: false,

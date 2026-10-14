@@ -26,8 +26,8 @@ try {
     return `<section class="schedule-week" id="pekan-${week}" aria-labelledby="pekan-title-${week}"><div class="week-heading"><div><span class="eyebrow">${matches.length} MATCH · REGULAR SEASON</span><h2 id="pekan-title-${week}">Pekan ${String(week).padStart(2, '0')}<span>.</span></h2></div><div class="week-heading-actions"><span>${escape(shortDate(matches[0].date))} – ${escape(shortDate(matches.at(-1).date))} 2026</span><button class="action-button" type="button" data-week-share="${week}">${matchIcon('share')} Bagikan pekan ${String(week).padStart(2,'0')}</button></div></div><div class="match-grid">${matches.map(m => renderMatchCard(data, m)).join('')}</div></section>`;
   }).join('');
   const status = document.querySelector('#schedule-status');
-  status.textContent = published.finalized ? '' : 'Nama team mengikuti hasil roster resmi setelah dipublikasikan. Jadwal tiap slot sudah tersedia di bawah.';
-  status.hidden = published.finalized;
+  status.textContent = data.scheduleNotice || (published.finalized ? '' : 'Nama team mengikuti hasil roster resmi setelah dipublikasikan. Jadwal tiap slot sudah tersedia di bawah.');
+  status.hidden = !status.textContent;
   initMatchActions(data, players);
   initLineupActions(data,lineupState);
   if (/^#(?:pekan-\d+|match-m\d+)$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
