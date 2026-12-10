@@ -1,6 +1,6 @@
 import { tournament } from './tournament-data.js';
-import { validateTournament, getStandings, getChampion } from './league.js';
-import { showChampionCelebration, renderChampionSpotlight, SEASON_CHAMPION } from './champion.js';
+import { validateTournament, getStandings } from './league.js';
+import { renderChampionSpotlight, SEASON_CHAMPION } from './champion.js';
 import { loadAssets } from './draft.js';
 import { loadPublishedTeams, applyPublishedTeams } from './published-teams.js';
 import { escape, badge, diamondIcon, renderMatchCard } from './schedule-view.js';
@@ -52,7 +52,6 @@ try {
   if (published.finalized) renderChampionSpotlight(document.querySelector('#juara'), rows.find(t => t.id === SEASON_CHAMPION.teamId));
   // Async roster loading changes section positions; resolve incoming anchors afterward.
   if (['#juara', '#klasemen', '#jadwal', '#tim', '#hadiah'].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
-  if (published.finalized) showChampionCelebration(getChampion(data));
 } catch(error) {
   document.querySelector('#demo-note').hidden=false;
   document.querySelector('#demo-note').textContent='Data turnamen belum dapat ditampilkan. Silakan hubungi panitia.';
