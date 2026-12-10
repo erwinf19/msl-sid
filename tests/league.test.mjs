@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tournament } from '../tournament-data.js';
-import { getStandings, getReward, validateTournament } from '../league.js';
+import { getStandings, getReward, validateTournament, getChampion } from '../league.js';
 
 test('standings ignore unplayed matches and balance games and match results', () => {
   const fixture = structuredClone(tournament);
@@ -62,4 +62,18 @@ test('eight teams meet once over ten weeks on the requested Tuesday–Thursday d
     const teams=matches.flatMap(m=>[m.a,m.b]);
     assert.equal(new Set(teams).size,teams.length,'a team plays at most once per week');
   });
+});
+
+test('champion is only declared once the leader can no longer be caught', () => {
+  const data = structuredClone(tournament);
+  assert.equal(getChampion(data), null);
+  const champ = 'gajah-mada';
+  data.matches.forEach(m => { m.score = m.a === champ ? [2,0] : m.b === champ ? [0,2] : null; });
+  const played = data.matches.filter(m => m.score);
+  // Seven straight wins: no rival can reach seven points.
+  assert.equal(getChampion(data)?.id, champ);
+  played.slice(1).forEach(m => { m.score = null; });
+  assert.equal(getChampion(data), null);
+  data.matches.forEach(m => { m.score = [2,1]; });
+  assert.ok(getChampion(data));
 });

@@ -1,5 +1,6 @@
 import { tournament } from './tournament-data.js';
-import { validateTournament, getStandings } from './league.js';
+import { validateTournament, getStandings, getChampion } from './league.js';
+import { showChampionCelebration } from './champion.js';
 import { loadAssets } from './draft.js';
 import { loadPublishedTeams, applyPublishedTeams } from './published-teams.js';
 import { escape, badge, diamondIcon, renderMatchCard } from './schedule-view.js';
@@ -50,6 +51,7 @@ try {
   document.querySelector('#prizes').innerHTML=data.rewards.map(r=>`<div class="prize-card ${r.win?'win':''}"><div class="prize-card-top"><span>${r.win?'UNGGUL':'BERPARTISIPASI'}</span><strong>${r.score}</strong></div><div class="diamond-value">${diamondIcon}<strong>${r.diamonds}</strong></div><p>diamonds / pemain</p><small>${r.diamonds*5} diamonds / tim</small></div>`).join('');
   // Async roster loading changes section positions; resolve incoming anchors afterward.
   if (['#klasemen', '#jadwal', '#tim', '#hadiah'].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
+  if (published.finalized) showChampionCelebration(getChampion(data));
 } catch(error) {
   document.querySelector('#demo-note').hidden=false;
   document.querySelector('#demo-note').textContent='Data turnamen belum dapat ditampilkan. Silakan hubungi panitia.';

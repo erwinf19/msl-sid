@@ -28,3 +28,14 @@ export function getStandings(data) {
 export function getReward(data, own, other) {
   return data.rewards.find(r => r.score === `${own}–${other}`)?.diamonds ?? 0;
 }
+// Juara dipastikan bila semua match selesai, atau poin pemuncak tidak bisa
+// lagi disamai team lain walaupun team tersebut memenangkan sisa match-nya.
+export function getChampion(data) {
+  const rows = getStandings(data);
+  if (!rows.length) return null;
+  const remaining = id => data.matches.filter(m => m.score === null && (m.a === id || m.b === id)).length;
+  const [leader, ...others] = rows;
+  const finished = data.matches.every(m => m.score !== null);
+  const clinched = others.every(t => t.points + remaining(t.id) * data.pointsPerWin < leader.points);
+  return finished || clinched ? leader : null;
+}

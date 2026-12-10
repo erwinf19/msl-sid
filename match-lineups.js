@@ -4,6 +4,10 @@ import { getReward, isValidMatchScore } from './league.js';
 export const LINEUP_FILENAME = 'match-lineups.json';
 export const LINEUP_STORAGE_KEY = 'msl-match-lineups-draft-v1';
 export const emptyLineups = () => ({ version: 1, matches: [] });
+// Minimal satu pemain asli wajib bermain; sisanya boleh pinjaman.
+export const LINEUP_SIZE = 5;
+export const MIN_ORIGINAL_PLAYERS = 1;
+export const MAX_LOAN_PLAYERS = LINEUP_SIZE - MIN_ORIGINAL_PLAYERS;
 
 export function getLoanTeams(data, match) {
   const unavailable = new Set([match.a, match.b]);
@@ -16,7 +20,7 @@ export function validateLineupPlayers(data, match, playerIdsA, playerIdsB) {
   const loanTeams = getLoanTeams(data, match), used = new Set(), borrowed = [];
   for (const [teamId, ids] of [[match.a, playerIdsA], [match.b, playerIdsB]]) {
     const team = data.teams.find(t => t.id === teamId);
-    if (!Array.isArray(ids) || ids.length !== 5) throw new Error(`Pilih tepat 5 pemain untuk ${team.name}.`);
+    if (!Array.isArray(ids) || ids.length !== LINEUP_SIZE) throw new Error(`Pilih tepat ${LINEUP_SIZE} pemain untuk ${team.name}.`);
     const loans = [];
     for (const id of ids) {
       if (!Number.isInteger(id) || used.has(id)) throw new Error(`Pemain lineup ${match.id} tidak valid atau duplikat.`);
@@ -26,7 +30,7 @@ export function validateLineupPlayers(data, match, playerIdsA, playerIdsB) {
         loans.push(id);
       }
     }
-    if (loans.length > 2) throw new Error(`${team.name} wajib memilih minimal 3 pemain asli dan maksimal 2 pemain pinjaman.`);
+    if (loans.length > MAX_LOAN_PLAYERS) throw new Error(`${team.name} wajib memilih minimal ${MIN_ORIGINAL_PLAYERS} pemain asli dan maksimal ${MAX_LOAN_PLAYERS} pemain pinjaman.`);
     borrowed.push(loans);
   }
   return borrowed;

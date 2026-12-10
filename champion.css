@@ -1,0 +1,28 @@
+.champion-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:transparent;display:flex;overflow:auto;overscroll-behavior:contain}
+.champion-dialog:not([open]){display:none}
+.champion-dialog::backdrop{background:radial-gradient(circle at 50% 40%,#1a3a72e6,#050f22f2);backdrop-filter:blur(6px)}
+.champion-confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.champion-card{position:relative;z-index:1;width:min(520px,100%);min-width:0;margin:auto;padding:44px 36px 34px;border-radius:20px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 0,#eebc5133,transparent 60%),linear-gradient(160deg,#173a74,#10254c 55%,#0b1a38);border:1px solid #eebc5170;box-shadow:0 30px 120px #000a,inset 0 1px 0 #ffffff20;animation:champion-pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.champion-close{position:absolute;top:14px;right:14px;background:#ffffff10;border-color:#ffffff30;color:#fff}
+.champion-close:hover{border-color:var(--gold);color:var(--gold)}
+.champion-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:#eebc511f;border:1px solid #eebc5160;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px}
+.champion-eyebrow svg{width:16px;height:16px}
+.champion-logo{position:relative;display:grid;place-items:center;width:150px;height:150px;margin:26px auto 6px;border-radius:50%;background:radial-gradient(circle,#ffffff18,transparent 70%)}
+.champion-logo:before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),#fff3c4,var(--gold),#b8862a,var(--gold));-webkit-mask:radial-gradient(circle,transparent 69%,#000 70%);mask:radial-gradient(circle,transparent 69%,#000 70%);animation:champion-spin 6s linear infinite}
+.champion-logo .team-logo{width:118px;height:118px;filter:drop-shadow(0 8px 18px #0008)}
+.champion-logo .team-badge{width:96px;height:104px;font-size:34px}
+.champion-congrats{margin:14px 0 0;font-size:15px;letter-spacing:4px;text-transform:uppercase;color:#c9d6ec}
+.champion-card h2{margin:2px 0 0;font-size:clamp(40px,9vw,58px);line-height:1;letter-spacing:.5px;color:#fff;text-shadow:0 4px 24px #eebc5166}
+.champion-card h2 span{color:var(--gold)}
+.champion-summary{margin:14px 0 0;font-size:14px;color:#f4d184;font-weight:600}
+.champion-roster{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 0;padding:0}
+.champion-roster li{padding:6px 11px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff24;font-size:12px;font-weight:600}
+.champion-note{margin:20px 0 0;font-size:13px;line-height:1.6;color:#b9c7dd}
+.champion-actions{margin-top:24px}
+.champion-actions .button{background:var(--gold);color:#10254c}
+.champion-actions .button:hover{background:#f7d98b}
+[data-theme="dark"] .champion-actions .button{background:var(--gold);color:#10254c}
+@keyframes champion-pop{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes champion-spin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.champion-card{padding:66px 20px 26px}.champion-logo{width:124px;height:124px}.champion-logo .team-logo{width:96px;height:96px}}
+@media(prefers-reduced-motion:reduce){.champion-card,.champion-logo:before{animation:none}}

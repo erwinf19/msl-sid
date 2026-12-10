@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { tournament } from '../tournament-data.js';
 import { preparePlayers } from '../draft.js';
 import { applyPublishedTeams } from '../published-teams.js';
-import { emptyLineups, getLoanTeams, validateLineupPlayers, validateLineups, lockMatchLineup, mergeLineups, loadMatchLineups, getPlayerRewards, savePendingLineups, readPendingLineups, LINEUP_STORAGE_KEY } from '../match-lineups.js';
+import { emptyLineups, getLoanTeams, MAX_LOAN_PLAYERS, validateLineupPlayers, validateLineups, lockMatchLineup, mergeLineups, loadMatchLineups, getPlayerRewards, savePendingLineups, readPendingLineups, LINEUP_STORAGE_KEY } from '../match-lineups.js';
 
 const json = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8').replace(/^\uFEFF/, ''));
 const players = preparePlayers(json('../assets/player-msl.json'));
@@ -124,9 +124,23 @@ test('three original players and two loans can lock; loan identities survive JSO
   assert.throws(()=>lockMatchLineup(data,config,match.id,a.playerIds.slice(0,5),b.playerIds.slice(0,5)),/terkunci/);
 });
 
-test('loans reject fewer than three originals, opponent players, unknown players and shared loans on both sides', () => {
+test('more than two loans are allowed as long as at least one original player plays', () => {
+  const data=fixture(),match=data.matches[0],a=data.teams.find(t=>t.id===match.a),b=data.teams.find(t=>t.id===match.b);
+  const donors=getLoanTeams(data,match).flatMap(team=>team.playerIds);
+  assert.equal(MAX_LOAN_PLAYERS,4);
+  const three=donors.slice(0,3),config=lockMatchLineup(data,emptyLineups(),match.id,[...a.playerIds.slice(0,2),...three],b.playerIds.slice(0,5),timestamp);
+  assert.deepEqual(config.matches[0].borrowedPlayerIdsA,three);
+  const four=donors.slice(0,4);
+  assert.deepEqual(validateLineupPlayers(data,match,[a.playerIds[0],...four],b.playerIds.slice(0,5))[0],four);
+  assert.throws(()=>validateLineupPlayers(data,match,donors.slice(0,5),b.playerIds.slice(0,5)),/minimal 1 pemain asli dan maksimal 4/);
+  match.score=[2,1];
+  const rewards=getPlayerRewards(data,players,config);
+  assert.ok(three.every(id=>rewards.rows.find(row=>row.id===id).history[0]?.borrowed===true&&rewards.rows.find(row=>row.id===id).diamonds===19));
+});
+
+test('loans reject an all-loan lineup, opponent players, unknown players and shared loans on both sides', () => {
   const data=fixture(),match=data.matches[0],a=data.teams.find(t=>t.id===match.a),b=data.teams.find(t=>t.id===match.b),donor=getLoanTeams(data,match)[0];
-  assert.throws(()=>validateLineupPlayers(data,match,[...a.playerIds.slice(0,2),...donor.playerIds.slice(0,3)],b.playerIds.slice(0,5)),/minimal 3/);
+  assert.throws(()=>validateLineupPlayers(data,match,getLoanTeams(data,match).flatMap(team=>team.playerIds).slice(0,5),b.playerIds.slice(0,5)),/minimal 1/);
   assert.throws(()=>validateLineupPlayers(data,match,[...a.playerIds.slice(0,4),b.playerIds[5]],b.playerIds.slice(0,5)),/selain lawan/);
   assert.throws(()=>validateLineupPlayers(data,match,[...a.playerIds.slice(0,4),999],b.playerIds.slice(0,5)),/selain lawan/);
   assert.throws(()=>validateLineupPlayers(data,match,[...a.playerIds.slice(0,4),donor.playerIds[0]],[...b.playerIds.slice(0,4),donor.playerIds[0]]),/duplikat/);
