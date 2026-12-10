@@ -1,6 +1,6 @@
 import { tournament } from './tournament-data.js';
 import { validateTournament, getStandings, getChampion } from './league.js';
-import { showChampionCelebration } from './champion.js';
+import { showChampionCelebration, renderChampionSpotlight, SEASON_CHAMPION } from './champion.js';
 import { loadAssets } from './draft.js';
 import { loadPublishedTeams, applyPublishedTeams } from './published-teams.js';
 import { escape, badge, diamondIcon, renderMatchCard } from './schedule-view.js';
@@ -49,8 +49,9 @@ try {
   document.querySelector('#teams').innerHTML=data.teams.map(t=>`<article class="roster-card" id="team-${escape(t.id)}"><div class="roster-head">${badge(t)}<div><span>${escape(t.tag)} / TEAM ROSTER · ${t.players.length} PLAYER</span><h3>${escape(t.name)}</h3></div></div><ul>${t.players.map((p,i)=>{const role=t.playerRoles?.[i] || data.roles[i];return `<li><span class="role-icon">${roleIcon(data.roles.indexOf(role))}</span><span class="role-name">${escape(role)}</span><div class="roster-player"><strong>${escape(p)}</strong><span>${escape(t.playerNames?.[i] || '')}</span></div></li>`;}).join('')}</ul></article>`).join('');
   if (!published.finalized) document.querySelectorAll('#teams ul').forEach(list => { list.outerHTML = '<p class="pending-roster">Menunggu nama team dan roster resmi.</p>'; });
   document.querySelector('#prizes').innerHTML=data.rewards.map(r=>`<div class="prize-card ${r.win?'win':''}"><div class="prize-card-top"><span>${r.win?'UNGGUL':'BERPARTISIPASI'}</span><strong>${r.score}</strong></div><div class="diamond-value">${diamondIcon}<strong>${r.diamonds}</strong></div><p>diamonds / pemain</p><small>${r.diamonds*5} diamonds / tim</small></div>`).join('');
+  if (published.finalized) renderChampionSpotlight(document.querySelector('#juara'), rows.find(t => t.id === SEASON_CHAMPION.teamId));
   // Async roster loading changes section positions; resolve incoming anchors afterward.
-  if (['#klasemen', '#jadwal', '#tim', '#hadiah'].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
+  if (['#juara', '#klasemen', '#jadwal', '#tim', '#hadiah'].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
   if (published.finalized) showChampionCelebration(getChampion(data));
 } catch(error) {
   document.querySelector('#demo-note').hidden=false;
